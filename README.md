@@ -1,50 +1,131 @@
 # Reserved usernames
 
+[![CI](https://img.shields.io/github/actions/workflow/status/divine/reserved-usernames/ci.yml?branch=master&label=CI&style=flat-square)](https://github.com/divine/reserved-usernames/actions/workflows/ci.yml)
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/divine/reserved-usernames.svg?style=flat-square)](https://packagist.org/packages/divine/reserved-usernames)
-[![Quality Score](https://img.shields.io/scrutinizer/g/divine/reserved-usernames.svg?style=flat-square)](https://scrutinizer-ci.com/g/divine/reserved-usernames)
 [![Total Downloads](https://img.shields.io/packagist/dt/divine/reserved-usernames.svg?style=flat-square)](https://packagist.org/packages/divine/reserved-usernames)
 
-Common prefixes for "role-based" email addresses that represent a position, job, or group of people in the company rather than an individual. These were sourced from several places.
+Reserved usernames for PHP: the names you should not let people register (`admin`, `root`, `postmaster`, `autodiscover`, `robots.txt`...), with a case-insensitive check.
 
-Forked from https://github.com/mixmaxhq/role-based-email-addresses
+Usernames end up in email addresses (`jane@example.com`), subdomains (`jane.example.com`) and URLs (`example.com/jane`), which makes some of them dangerous to hand out. A user who registers `hostmaster` can receive the email a certificate authority sends to validate your domain. One who registers `autodiscover` can collect the passwords of Outlook users on your domain. The default list covers those cases, and every name in it has a reason.
 
 ## Installation
-
-You can install the package via composer:
 
 ```bash
 composer require divine/reserved-usernames
 ```
 
+Requires PHP 8.2 or later, no dependencies. Upgrading from 2.x? Read the [changelog](CHANGELOG.md): the default list changed.
+
 ## Usage
 
-``` php
-use Divine/ReservedUsernames;
+```php
+use Divine\ReservedUsernames\ReservedUsernames;
 
-// Initiate
-$ru = new ReservedUsernames();
+$reserved = new ReservedUsernames();
 
-// Get reserved username list
-$list = $ru->get();
+$reserved->isReserved('admin');      // true
+$reserved->isReserved('PostMaster'); // true, ASCII letters are compared case-insensitively
+$reserved->isReserved('admin42');    // false, the match is otherwise exact
+$reserved->isReserved('jane');       // false
 
-// Check reserved username, returns true on fail
-$check = $ru->check('account');
-
+$reserved->all(); // list<string>, sorted
 ```
 
-### Changelog
+Reserve the names that matter to your app, such as your brand or top-level routes, and allow the ones it has no use for. `allow` is applied last, so it wins over `reserve` and the default list. Names must be made of ASCII letters, digits, `.`, `-` and `_`, or the constructor throws an `InvalidArgumentException`.
 
-Please see [CHANGELOG](CHANGELOG.md) for more information what has changed recently.
+```php
+$reserved = new ReservedUsernames(
+    reserve: ['acme', 'pricing', 'changelog'],
+    allow: ['blog', 'status'],
+);
+```
+
+### Role-based email addresses
+
+[mixmaxhq/role-based-email-addresses](https://github.com/mixmaxhq/role-based-email-addresses) collects the local parts companies use for teams and automated senders (`soporte`, `vendas`, `bookings`, `newsletter`...). It was the whole list in 2.x. It also contains cities, product names and ordinary words (`paris`, `stripe`, `football`), so it is not reserved by default. Reserve it if your usernames become email addresses:
+
+```php
+$reserved = new ReservedUsernames(reserve: ReservedUsernames::roleAddresses());
+```
+
+### Laravel
+
+```php
+use Divine\ReservedUsernames\ReservedUsernames;
+
+// AppServiceProvider::register()
+$this->app->singleton(ReservedUsernames::class, fn () => new ReservedUsernames(reserve: ['acme']));
+
+// Controller or form request
+$request->validate([
+    'username' => ['bail', 'required', 'string', function (string $attribute, string $value, \Closure $fail) {
+        if (app(ReservedUsernames::class)->isReserved($value)) {
+            $fail("The {$attribute} is reserved.");
+        }
+    }],
+]);
+```
+
+### Symfony
+
+Register the service, then validate with a constraint:
+
+```yaml
+# config/services.yaml
+services:
+    Divine\ReservedUsernames\ReservedUsernames:
+        arguments:
+            $reserve: ['acme']
+```
+
+```php
+// src/Validator/NotReserved.php
+namespace App\Validator;
+
+use Symfony\Component\Validator\Constraint;
+
+#[\Attribute]
+final class NotReserved extends Constraint
+{
+    public string $message = 'This username is reserved.';
+}
+```
+
+```php
+// src/Validator/NotReservedValidator.php
+namespace App\Validator;
+
+use Divine\ReservedUsernames\ReservedUsernames;
+use Symfony\Component\Validator\Constraint;
+use Symfony\Component\Validator\ConstraintValidator;
+
+final class NotReservedValidator extends ConstraintValidator
+{
+    public function __construct(private readonly ReservedUsernames $reserved)
+    {
+    }
+
+    public function validate(mixed $value, Constraint $constraint): void
+    {
+        \assert($constraint instanceof NotReserved);
+
+        if (\is_string($value) && $this->reserved->isReserved($value)) {
+            $this->context->buildViolation($constraint->message)->addViolation();
+        }
+    }
+}
+```
+
+Then put `#[NotReserved]` on the username property.
+
+## What is reserved
+
+The default list is in [`src/Resources/reserved.php`](src/Resources/reserved.php), grouped by reason, with the spec or the attack behind each group. Geoffrey Thomas's [Hostnames and usernames to reserve](https://ldpreload.com/blog/names-to-reserve) explains most of them.
 
 ## Contributing
 
-Please see [CONTRIBUTING](CONTRIBUTING.md) for details.
-
-## Credits
-
-- [Divine](https://github.com/divine)
-- [All Contributors](../../contributors)
+To reserve a name, or argue against one, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-The MIT License (MIT). Please see [License File](LICENSE.md) for more information.
+MIT, see [LICENSE.md](LICENSE.md).

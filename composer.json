@@ -1,8 +1,16 @@
 {
     "name": "divine/reserved-usernames",
-    "description": "Reserved usernames",
+    "description": "Reserved usernames for PHP: refuse admin, root, postmaster, autodiscover, robots.txt and the other names that are risky to hand out at sign-up.",
     "keywords": [
-        "reserved-usernames"
+        "username",
+        "reserved-usernames",
+        "reserved-names",
+        "blocklist",
+        "role-based-email",
+        "signup",
+        "validation",
+        "laravel",
+        "symfony"
     ],
     "homepage": "https://github.com/divine/reserved-usernames",
     "license": "MIT",
