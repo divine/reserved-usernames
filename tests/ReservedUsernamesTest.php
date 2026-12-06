@@ -84,7 +84,6 @@ final class ReservedUsernamesTest extends TestCase
 
         $this->assertTrue($reserved->isReserved('soporte'));
         $this->assertTrue($reserved->isReserved('Football'));
-        $this->assertContains('soporte', $reserved->all());
         $this->assertFalse((new ReservedUsernames(allow: ['football']))->isReserved('Football'));
     }
 

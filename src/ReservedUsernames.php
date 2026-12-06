@@ -54,7 +54,7 @@ final readonly class ReservedUsernames
     }
 
     /**
-     * Role-based email addresses from mixmaxhq/role-based-email-addresses, included in the default list.
+     * Role-based email addresses from mixmaxhq/role-based-email-addresses.
      *
      * @return list<string>
      */

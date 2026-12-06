@@ -122,7 +122,7 @@ Then put `#[NotReserved]` on the username property.
 
 ## What is reserved
 
-The grouped names are in [`src/Resources/reserved.php`](src/Resources/reserved.php). Geoffrey Thomas's [Hostnames and usernames to reserve](https://ldpreload.com/blog/names-to-reserve) explains most of them. The role-based addresses are in [`src/Resources/role-addresses.php`](src/Resources/role-addresses.php).
+The grouped names are in [`src/Resources/reserved.php`](src/Resources/reserved.php). Geoffrey Thomas's [Hostnames and usernames to reserve](https://ldpreload.com/blog/names-to-reserve) explains most of them.
 
 ## Contributing
 
