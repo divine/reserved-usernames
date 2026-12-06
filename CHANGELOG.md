@@ -2,7 +2,7 @@
 
 All notable changes to `reserved-usernames` will be documented in this file
 
-## 3.1.0 - 2026-12-06
+## 4.0.0 - 2026-12-06
 
 `isReserved()` and `all()` include the role-based addresses. In 3.0.0 they did not, unless you passed `reserve: ReservedUsernames::roleAddresses()`.
 
