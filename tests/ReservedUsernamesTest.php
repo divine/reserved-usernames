@@ -65,8 +65,7 @@ final class ReservedUsernamesTest extends TestCase
         yield 'reserved prefix' => ['admin42'];
         yield 'reserved suffix' => ['janeadmin'];
         yield 'empty' => [''];
-        yield 'role address' => ['soporte'];
-        yield 'role address that is an ordinary word' => ['football'];
+        yield 'first name' => ['dean'];
     }
 
     public function testMatchingIgnoresAsciiCase(): void
@@ -79,19 +78,18 @@ final class ReservedUsernamesTest extends TestCase
         $this->assertFalse($reserved->isReserved("ADM\u{130}N"), 'Only ASCII letters are folded.');
     }
 
-    public function testRoleAddressesAreOptIn(): void
+    public function testRoleAddressesAreReserved(): void
     {
-        $reserved = new ReservedUsernames(reserve: ReservedUsernames::roleAddresses());
+        $reserved = new ReservedUsernames();
 
         $this->assertTrue($reserved->isReserved('soporte'));
         $this->assertTrue($reserved->isReserved('Football'));
-        $this->assertTrue($reserved->isReserved('admin'));
-        $this->assertContains('soporte', $reserved->all());
+        $this->assertFalse((new ReservedUsernames(allow: ['football']))->isReserved('Football'));
     }
 
     public function testNumericNames(): void
     {
-        $reserved = new ReservedUsernames(reserve: [...ReservedUsernames::roleAddresses(), '42']);
+        $reserved = new ReservedUsernames(reserve: ['42']);
 
         $this->assertTrue($reserved->isReserved('2024'));
         $this->assertTrue($reserved->isReserved('42'));
@@ -152,7 +150,7 @@ final class ReservedUsernamesTest extends TestCase
 
     public function testAllReturnsTheDefaultListSorted(): void
     {
-        $expected = array_unique(array_merge(...array_values(self::defaultGroups())));
+        $expected = array_unique([...array_merge(...array_values(self::defaultGroups())), ...ReservedUsernames::roleAddresses()]);
         sort($expected, \SORT_STRING);
 
         $this->assertSame($expected, (new ReservedUsernames())->all());
@@ -176,9 +174,9 @@ final class ReservedUsernamesTest extends TestCase
         $this->assertSame([], preg_grep('/^[a-z0-9._-]+$/', $usernames, \PREG_GREP_INVERT));
     }
 
-    public function testCheckIsDeprecatedAndKeepsMatchingRoleAddresses(): void
+    public function testCheckIsDeprecated(): void
     {
-        $this->expectUserDeprecationMessage('Method "Divine\ReservedUsernames\ReservedUsernames::check()" is deprecated since divine/reserved-usernames 3.0, use "isReserved()" instead. Unlike "check()", it does not match ReservedUsernames::roleAddresses() unless you pass them to $reserve.');
+        $this->expectUserDeprecationMessage('Method "Divine\ReservedUsernames\ReservedUsernames::check()" is deprecated since divine/reserved-usernames 3.0, use "isReserved()" instead.');
 
         $reserved = new ReservedUsernames(allow: ['vendas']);
 
@@ -189,16 +187,13 @@ final class ReservedUsernamesTest extends TestCase
         $this->assertFalse($reserved->check(null));
     }
 
-    public function testGetIsDeprecatedAndKeepsIncludingRoleAddresses(): void
+    public function testGetIsDeprecated(): void
     {
-        $this->expectUserDeprecationMessage('Method "Divine\ReservedUsernames\ReservedUsernames::get()" is deprecated since divine/reserved-usernames 3.0, use "all()" instead. Unlike "get()", it does not include ReservedUsernames::roleAddresses() unless you pass them to $reserve.');
+        $this->expectUserDeprecationMessage('Method "Divine\ReservedUsernames\ReservedUsernames::get()" is deprecated since divine/reserved-usernames 3.0, use "all()" instead.');
 
-        $usernames = (new ReservedUsernames(allow: ['vendas']))->get();
+        $reserved = new ReservedUsernames(allow: ['vendas']);
 
-        $this->assertContains('admin', $usernames);
-        $this->assertContains('soporte', $usernames);
-        $this->assertContains('2024', $usernames);
-        $this->assertNotContains('vendas', $usernames);
+        $this->assertSame($reserved->all(), $reserved->get());
     }
 
     /**

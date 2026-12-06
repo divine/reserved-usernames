@@ -6,7 +6,7 @@
 
 Reserved usernames for PHP: the names you should not let people register (`admin`, `root`, `postmaster`, `autodiscover`, `robots.txt`...), with a case-insensitive check.
 
-Usernames end up in email addresses (`jane@example.com`), subdomains (`jane.example.com`) and URLs (`example.com/jane`), which makes some of them dangerous to hand out. A user who registers `hostmaster` can receive the email a certificate authority sends to validate your domain. One who registers `autodiscover` can collect the passwords of Outlook users on your domain. The default list covers those cases, and every name in it has a reason.
+Usernames end up in email addresses (`jane@example.com`), subdomains (`jane.example.com`) and URLs (`example.com/jane`), which makes some of them dangerous to hand out. A user who registers `hostmaster` can receive the email a certificate authority sends to validate your domain. One who registers `autodiscover` can collect the passwords of Outlook users on your domain. The default list covers those cases.
 
 ## Installation
 
@@ -42,11 +42,13 @@ $reserved = new ReservedUsernames(
 
 ### Role-based email addresses
 
-[mixmaxhq/role-based-email-addresses](https://github.com/mixmaxhq/role-based-email-addresses) collects the local parts companies use for teams and automated senders (`soporte`, `vendas`, `bookings`, `newsletter`...). It was the whole list in 2.x. It also contains cities, product names and ordinary words (`paris`, `stripe`, `football`), so it is not reserved by default. Reserve it if your usernames become email addresses:
+[mixmaxhq/role-based-email-addresses](https://github.com/mixmaxhq/role-based-email-addresses) 3.1.0 is part of the default list. It is the local parts companies use for teams and automated senders (`soporte`, `vendas`, `bookings`, `newsletter`), and it also contains cities, product names and ordinary words (`paris`, `stripe`, `football`). Allow those:
 
 ```php
-$reserved = new ReservedUsernames(reserve: ReservedUsernames::roleAddresses());
+$reserved = new ReservedUsernames(allow: ['paris', 'football']);
 ```
+
+`ReservedUsernames::roleAddresses()` returns that list.
 
 ### Laravel
 
@@ -120,7 +122,7 @@ Then put `#[NotReserved]` on the username property.
 
 ## What is reserved
 
-The default list is in [`src/Resources/reserved.php`](src/Resources/reserved.php), grouped by reason, with the spec or the attack behind each group. Geoffrey Thomas's [Hostnames and usernames to reserve](https://ldpreload.com/blog/names-to-reserve) explains most of them.
+The grouped names are in [`src/Resources/reserved.php`](src/Resources/reserved.php). Geoffrey Thomas's [Hostnames and usernames to reserve](https://ldpreload.com/blog/names-to-reserve) explains most of them.
 
 ## Contributing
 

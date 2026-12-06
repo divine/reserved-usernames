@@ -2,7 +2,11 @@
 
 All notable changes to `reserved-usernames` will be documented in this file
 
-## 3.0.0 - Unreleased
+## 4.0.0 - 2026-12-06
+
+`isReserved()` and `all()` include the role-based addresses. In 3.0.0 they did not, unless you passed `reserve: ReservedUsernames::roleAddresses()`.
+
+## 3.0.0 - 2026-12-06
 
 The default list is now made for sign-up checks: 190 names, grouped by the spec or the attack that makes each one risky (see `src/Resources/reserved.php`). The role-based email addresses that made up 2.x are still shipped, as an exact copy of mixmaxhq/role-based-email-addresses 3.1.0, but you have to opt in to them.
 
