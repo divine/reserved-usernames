@@ -4,15 +4,9 @@ All notable changes to `reserved-usernames` will be documented in this file
 
 ## 3.1.0 - 2026-12-06
 
-`isReserved()` and `all()` reserve the role-based addresses by default. 3.0.0 did not: those names matched only when you passed `reserve: ReservedUsernames::roleAddresses()`, or when you called the deprecated `check()` and `get()`.
+`isReserved()` and `all()` include the role-based addresses (`soporte` is reserved). In 3.0.0 they did not, unless you passed `reserve: ReservedUsernames::roleAddresses()`.
 
-`soporte`, `paris`, `football` and the rest of that copy are now reserved. Allow one the app needs:
-
-```php
-new ReservedUsernames(allow: ['paris', 'football']);
-```
-
-Passing `reserve: ReservedUsernames::roleAddresses()` still works. `check()` and `get()` match `isReserved()` and `all()`.
+`check()` and `get()` follow `isReserved()` and `all()`. Passing the role addresses to `reserve` still works.
 
 ## 3.0.0 - 2026-12-06
 

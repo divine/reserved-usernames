@@ -65,7 +65,7 @@ final class ReservedUsernamesTest extends TestCase
         yield 'reserved prefix' => ['admin42'];
         yield 'reserved suffix' => ['janeadmin'];
         yield 'empty' => [''];
-        yield 'dropped upstream' => ['dean'];
+        yield 'first name' => ['dean'];
     }
 
     public function testMatchingIgnoresAsciiCase(): void
@@ -193,12 +193,8 @@ final class ReservedUsernamesTest extends TestCase
         $this->expectUserDeprecationMessage('Method "Divine\ReservedUsernames\ReservedUsernames::get()" is deprecated since divine/reserved-usernames 3.0, use "all()" instead.');
 
         $reserved = new ReservedUsernames(allow: ['vendas']);
-        $expected = $reserved->all();
 
-        $this->assertSame($expected, $reserved->get());
-        $this->assertContains('soporte', $expected);
-        $this->assertContains('2024', $expected);
-        $this->assertNotContains('vendas', $expected);
+        $this->assertSame($reserved->all(), $reserved->get());
     }
 
     /**

@@ -6,7 +6,7 @@
 
 Reserved usernames for PHP: the names you should not let people register (`admin`, `root`, `postmaster`, `autodiscover`, `robots.txt`...), with a case-insensitive check.
 
-Usernames end up in email addresses (`jane@example.com`), subdomains (`jane.example.com`) and URLs (`example.com/jane`), which makes some of them dangerous to hand out. A user who registers `hostmaster` can receive the email a certificate authority sends to validate your domain. One who registers `autodiscover` can collect the passwords of Outlook users on your domain. The default list covers those cases, and the role-based addresses people use for teams and automated mail.
+Usernames end up in email addresses (`jane@example.com`), subdomains (`jane.example.com`) and URLs (`example.com/jane`), which makes some of them dangerous to hand out. A user who registers `hostmaster` can receive the email a certificate authority sends to validate your domain. One who registers `autodiscover` can collect the passwords of Outlook users on your domain. The default list covers those cases.
 
 ## Installation
 
@@ -42,13 +42,13 @@ $reserved = new ReservedUsernames(
 
 ### Role-based email addresses
 
-The default list includes [mixmaxhq/role-based-email-addresses](https://github.com/mixmaxhq/role-based-email-addresses) 3.1.0, the local parts companies use for teams and automated senders (`soporte`, `vendas`, `bookings`, `newsletter`). That copy also contains cities, product names and ordinary words (`paris`, `stripe`, `football`). Allow the ones your users need:
+[mixmaxhq/role-based-email-addresses](https://github.com/mixmaxhq/role-based-email-addresses) 3.1.0 is part of the default list. It is the local parts companies use for teams and automated senders (`soporte`, `vendas`, `bookings`, `newsletter`), and it also contains cities, product names and ordinary words (`paris`, `stripe`, `football`). Allow those:
 
 ```php
 $reserved = new ReservedUsernames(allow: ['paris', 'football']);
 ```
 
-`ReservedUsernames::roleAddresses()` returns the copy.
+`ReservedUsernames::roleAddresses()` returns that list.
 
 ### Laravel
 
@@ -122,7 +122,7 @@ Then put `#[NotReserved]` on the username property.
 
 ## What is reserved
 
-[`src/Resources/reserved.php`](src/Resources/reserved.php) groups the sign-up names by the spec or the attack behind them. Geoffrey Thomas's [Hostnames and usernames to reserve](https://ldpreload.com/blog/names-to-reserve) explains most of those. [`src/Resources/role-addresses.php`](src/Resources/role-addresses.php) is the role-based copy, reserved along with them.
+The grouped names are in [`src/Resources/reserved.php`](src/Resources/reserved.php). Geoffrey Thomas's [Hostnames and usernames to reserve](https://ldpreload.com/blog/names-to-reserve) explains most of them. The role-based addresses are in [`src/Resources/role-addresses.php`](src/Resources/role-addresses.php).
 
 ## Contributing
 

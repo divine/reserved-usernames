@@ -14,7 +14,7 @@ namespace Divine\ReservedUsernames;
 /**
  * Usernames that are risky to let people register.
  *
- * The default list is Resources/reserved.php plus the role-based addresses in Resources/role-addresses.php.
+ * The default list is Resources/reserved.php and Resources/role-addresses.php.
  */
 final readonly class ReservedUsernames
 {
@@ -54,9 +54,7 @@ final readonly class ReservedUsernames
     }
 
     /**
-     * Role-based email addresses from mixmaxhq/role-based-email-addresses. They are reserved by default.
-     *
-     * The copy also contains cities, product names and ordinary words. Pass those to $allow when an app needs them.
+     * Role-based email addresses from mixmaxhq/role-based-email-addresses, included in the default list.
      *
      * @return list<string>
      */
