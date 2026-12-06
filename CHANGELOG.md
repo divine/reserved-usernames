@@ -2,7 +2,19 @@
 
 All notable changes to `reserved-usernames` will be documented in this file
 
-## 3.0.0 - Unreleased
+## 3.1.0 - 2026-12-06
+
+`isReserved()` and `all()` reserve the role-based addresses by default. 3.0.0 did not: those names matched only when you passed `reserve: ReservedUsernames::roleAddresses()`, or when you called the deprecated `check()` and `get()`.
+
+`soporte`, `paris`, `football` and the rest of that copy are now reserved. Allow one the app needs:
+
+```php
+new ReservedUsernames(allow: ['paris', 'football']);
+```
+
+Passing `reserve: ReservedUsernames::roleAddresses()` still works. `check()` and `get()` match `isReserved()` and `all()`.
+
+## 3.0.0 - 2026-12-06
 
 The default list is now made for sign-up checks: 190 names, grouped by the spec or the attack that makes each one risky (see `src/Resources/reserved.php`). The role-based email addresses that made up 2.x are still shipped, as an exact copy of mixmaxhq/role-based-email-addresses 3.1.0, but you have to opt in to them.
 

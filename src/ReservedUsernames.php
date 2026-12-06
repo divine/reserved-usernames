@@ -12,7 +12,9 @@ declare(strict_types=1);
 namespace Divine\ReservedUsernames;
 
 /**
- * Usernames that are risky to let people register. The default list is in Resources/reserved.php.
+ * Usernames that are risky to let people register.
+ *
+ * The default list is Resources/reserved.php plus the role-based addresses in Resources/role-addresses.php.
  */
 final readonly class ReservedUsernames
 {
@@ -22,11 +24,6 @@ final readonly class ReservedUsernames
     private array $index;
 
     /**
-     * @var array<array-key, true>
-     */
-    private array $allowed;
-
-    /**
      * @param iterable<string> $reserve names to reserve on top of the default list
      * @param iterable<string> $allow   names to remove from the list, applied after $reserve
      *
@@ -34,10 +31,9 @@ final readonly class ReservedUsernames
      */
     public function __construct(iterable $reserve = [], iterable $allow = [])
     {
-        $this->allowed = array_fill_keys(self::normalize($allow, 'allow'), true);
         $this->index = array_diff_key(
             array_fill_keys([...self::defaults(), ...self::normalize($reserve, 'reserve')], true),
-            $this->allowed,
+            array_fill_keys(self::normalize($allow, 'allow'), true),
         );
     }
 
@@ -58,8 +54,9 @@ final readonly class ReservedUsernames
     }
 
     /**
-     * The role-based email addresses of mixmaxhq/role-based-email-addresses, which 2.x reserved. They include
-     * cities, product names and ordinary words, so they are not reserved by default: pass them to $reserve.
+     * Role-based email addresses from mixmaxhq/role-based-email-addresses. They are reserved by default.
+     *
+     * The copy also contains cities, product names and ordinary words. Pass those to $allow when an app needs them.
      *
      * @return list<string>
      */
@@ -77,32 +74,25 @@ final readonly class ReservedUsernames
     }
 
     /**
-     * @deprecated since 3.0, use isReserved(), which does not match roleAddresses() unless you reserve them
+     * @deprecated since 3.0, use isReserved()
      */
     public function check(?string $username): bool
     {
-        @trigger_error(\sprintf('Method "%s()" is deprecated since divine/reserved-usernames 3.0, use "isReserved()" instead. Unlike "check()", it does not match ReservedUsernames::roleAddresses() unless you pass them to $reserve.', __METHOD__), \E_USER_DEPRECATED);
+        @trigger_error(\sprintf('Method "%s()" is deprecated since divine/reserved-usernames 3.0, use "isReserved()" instead.', __METHOD__), \E_USER_DEPRECATED);
 
-        if (null === $username) {
-            return false;
-        }
-
-        $username = strtolower($username);
-
-        return isset($this->index[$username])
-            || (!isset($this->allowed[$username]) && \in_array($username, self::roleAddresses(), true));
+        return null !== $username && $this->isReserved($username);
     }
 
     /**
-     * @deprecated since 3.0, use all(), which does not include roleAddresses() unless you reserve them
+     * @deprecated since 3.0, use all()
      *
      * @return list<string>
      */
     public function get(): array
     {
-        @trigger_error(\sprintf('Method "%s()" is deprecated since divine/reserved-usernames 3.0, use "all()" instead. Unlike "get()", it does not include ReservedUsernames::roleAddresses() unless you pass them to $reserve.', __METHOD__), \E_USER_DEPRECATED);
+        @trigger_error(\sprintf('Method "%s()" is deprecated since divine/reserved-usernames 3.0, use "all()" instead.', __METHOD__), \E_USER_DEPRECATED);
 
-        return self::names($this->index + array_diff_key(array_fill_keys(self::roleAddresses(), true), $this->allowed));
+        return $this->all();
     }
 
     /**
@@ -113,7 +103,7 @@ final readonly class ReservedUsernames
         /** @var array<string, list<string>> $groups */
         $groups = require __DIR__.'/Resources/reserved.php';
 
-        return array_merge(...array_values($groups));
+        return [...array_merge(...array_values($groups)), ...self::roleAddresses()];
     }
 
     /**
