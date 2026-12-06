@@ -17,7 +17,8 @@
         "php": ">=8.2"
     },
     "require-dev": {
-        "phpstan/phpstan": "^0.12.62",
+        "friendsofphp/php-cs-fixer": "~3.95.0",
+        "phpstan/phpstan": "^2.1",
         "phpunit/phpunit": "^11.5 || ^12.5 || ^13.5"
     },
     "autoload": {
@@ -31,6 +32,8 @@
         }
     },
     "scripts": {
+        "cs": "php-cs-fixer fix",
+        "phpstan": "phpstan",
         "test": "phpunit"
     },
     "config": {
